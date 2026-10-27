@@ -115,17 +115,27 @@
                 </div>
                 @endif
 
-                {{-- 上傳客戶回簽合約 → 已簽署 --}}
-                @if(in_array($contract->status, ['draft', 'sent', 'signed']))
+                {{-- 上傳客戶回簽合約 → 已簽署；執行中只補上傳檔案、不改狀態，所以必須選檔 --}}
+                @if(in_array($contract->status, ['draft', 'sent', 'signed', 'active']))
+                @php
+                    $isSupplement = $contract->status === 'active';
+                    $replaceHint = $contract->signed_document_path ? '，會取代目前的回簽檔' : '';
+                @endphp
                 <hr>
                 <form method="POST" action="{{ route('admin.contracts.sign', $contract) }}" enctype="multipart/form-data" class="row g-2 align-items-center">
                     @csrf
-                    <div class="col-12"><label class="form-label small text-muted mb-1">標記為已簽署（紙本可不附檔；如有客戶回簽 PDF／掃描圖可一併上傳）</label></div>
+                    <div class="col-12"><label class="form-label small text-muted mb-1">
+                        @if($isSupplement)
+                        補上傳客戶回簽合約（PDF／掃描圖{{ $replaceHint }}）
+                        @else
+                        標記為已簽署（紙本可不附檔；如有客戶回簽 PDF／掃描圖可一併上傳{{ $replaceHint }}）
+                        @endif
+                    </label></div>
                     <div class="col-auto">
-                        <input type="file" name="signed_document" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png">
+                        <input type="file" name="signed_document" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png" {{ $isSupplement ? 'required' : '' }}>
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-sm btn-success">標記為已簽署</button>
+                        <button type="submit" class="btn btn-sm btn-success">{{ $isSupplement ? '上傳回簽檔' : '標記為已簽署' }}</button>
                     </div>
                 </form>
                 @endif

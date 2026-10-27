@@ -476,12 +476,15 @@ class ContractController extends Controller
     }
 
     /**
-     * 上傳客戶回簽合約 → 標記為已簽署
+     * 上傳客戶回簽合約 → 標記為已簽署；執行中則只補上傳檔案
      */
     public function uploadSignedDocument(Request $request, Contract $contract): RedirectResponse
     {
+        // 紙本先簽、掃描檔晚到時，合約可能已轉執行中；此時只存檔，不能把狀態改回已簽署（狀態機不允許倒退）
+        $isSupplement = $contract->status === 'active';
+
         $request->validate([
-            'signed_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'signed_document' => ($isSupplement ? 'required' : 'nullable').'|file|mimes:pdf,jpg,jpeg,png|max:10240',
         ]);
 
         if (in_array($contract->status, ['completed', 'cancelled'], true)) {
@@ -490,12 +493,13 @@ class ContractController extends Controller
             return redirect()->route('admin.contracts.show', $contract);
         }
 
-        $data = [
-            'signed_at' => $contract->signed_at ?: now(),
-            'status' => 'signed',
-        ];
+        $data = ['signed_at' => $contract->signed_at ?: now()];
+        if (! $isSupplement) {
+            $data['status'] = 'signed';
+        }
 
         // 紙本簽署可不附檔；若有客戶回簽 PDF／掃描圖則一併保存
+        $oldPath = $contract->signed_document_path;
         if ($request->hasFile('signed_document')) {
             $file = $request->file('signed_document');
             $filename = \Illuminate\Support\Str::uuid().'.'.$file->getClientOriginalExtension();
@@ -504,9 +508,17 @@ class ContractController extends Controller
         }
 
         $contract->update($data);
-        flash_success($request->hasFile('signed_document')
-            ? '已上傳客戶回簽合約，狀態更新為「已簽署」'
-            : '合約已標記為「已簽署」');
+
+        // 新檔寫入、資料庫更新成功後才刪舊檔：舊檔被取代後後台已看不到，留著就是孤兒檔
+        if (isset($data['signed_document_path']) && $oldPath) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($oldPath);
+        }
+
+        flash_success(match (true) {
+            $isSupplement => '已補上傳客戶回簽合約',
+            $request->hasFile('signed_document') => '已上傳客戶回簽合約，狀態更新為「已簽署」',
+            default => '合約已標記為「已簽署」',
+        });
 
         return redirect()->route('admin.contracts.show', $contract);
     }
