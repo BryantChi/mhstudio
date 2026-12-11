@@ -4,10 +4,10 @@ if (! function_exists('admin_list_url')) {
     /**
      * 取得後台列表頁的記憶 URL（含 ?page=X），用於 store/update/destroy 後返回正確頁數
      */
-    function admin_list_url(string $indexRoute): string
+    function admin_list_url(string $indexRoute, array $parameters = []): string
     {
         $prefix = str_replace('.index', '', $indexRoute);
-        return session("admin_list.{$prefix}", route($indexRoute));
+        return session("admin_list.{$prefix}", route($indexRoute, $parameters));
     }
 }
 
