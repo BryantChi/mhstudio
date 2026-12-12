@@ -81,7 +81,7 @@ class ServiceController extends Controller
             'work_days_min' => 'nullable|integer|min:0',
             'work_days_max' => 'nullable|integer|min:0',
             'pricing_category_id' => 'nullable|exists:pricing_categories,id',
-            'order' => 'integer',
+            'order' => 'nullable|integer',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'show_on_homepage' => 'boolean',
@@ -95,6 +95,7 @@ class ServiceController extends Controller
             'items.*.name' => 'required|string|max:255',
             'items.*.type' => 'nullable|in:included,highlighted,optional',
         ]);
+        $validated['is_active'] = $request->boolean('is_active');
 
         if (!empty($validated['tech_tags'])) {
             $validated['tech_tags'] = array_map('trim', explode(',', $validated['tech_tags']));
@@ -186,7 +187,7 @@ class ServiceController extends Controller
             'work_days_min' => 'nullable|integer|min:0',
             'work_days_max' => 'nullable|integer|min:0',
             'pricing_category_id' => 'nullable|exists:pricing_categories,id',
-            'order' => 'integer',
+            'order' => 'nullable|integer',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'show_on_homepage' => 'boolean',
@@ -200,6 +201,7 @@ class ServiceController extends Controller
             'items.*.name' => 'required|string|max:255',
             'items.*.type' => 'nullable|in:included,highlighted,optional',
         ]);
+        $validated['is_active'] = $request->boolean('is_active');
 
         if (!empty($validated['tech_tags'])) {
             $validated['tech_tags'] = array_map('trim', explode(',', $validated['tech_tags']));
@@ -234,6 +236,8 @@ class ServiceController extends Controller
         // 表單送出 1-based，轉為 0-based 儲存
         if (isset($validated['order'])) {
             $validated['order'] = max(0, $validated['order'] - 1);
+        } else {
+            unset($validated['order']);
         }
 
         // 取出 items

@@ -147,7 +147,7 @@ class ProjectController extends Controller
             'confidential_label' => 'nullable|string|max:50',
             'abstract_color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'exclude_from_search' => 'boolean',
-            'order' => 'integer',
+            'order' => 'nullable|integer',
             'completed_at' => 'nullable|date',
         ]);
 
@@ -225,7 +225,7 @@ class ProjectController extends Controller
             'confidential_label' => 'nullable|string|max:50',
             'abstract_color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'exclude_from_search' => 'boolean',
-            'order' => 'integer',
+            'order' => 'nullable|integer',
             'completed_at' => 'nullable|date',
         ]);
 
@@ -236,6 +236,8 @@ class ProjectController extends Controller
         // 表單送出 1-based，轉為 0-based 儲存
         if (isset($validated['order'])) {
             $validated['order'] = max(0, $validated['order'] - 1);
+        } else {
+            unset($validated['order']);
         }
 
         // checkbox 未勾選時不會送出，手動補 false
@@ -476,7 +478,7 @@ class ProjectController extends Controller
             'description' => 'nullable|string|max:2000',
             'status' => 'required|in:pending,in_progress,completed',
             'due_date' => 'nullable|date',
-            'order' => 'integer',
+            'order' => 'nullable|integer',
         ]);
 
         $validated['order'] = $validated['order'] ?? $project->milestones()->max('order') + 1;

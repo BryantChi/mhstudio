@@ -78,6 +78,8 @@ class ArticleController extends Controller
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string',
         ]);
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['allow_comments'] = $request->boolean('allow_comments');
 
         $article = Article::create($validated);
 
@@ -143,6 +145,8 @@ class ArticleController extends Controller
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string',
         ]);
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['allow_comments'] = $request->boolean('allow_comments');
 
         $article->update($validated);
 

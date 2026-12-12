@@ -42,9 +42,11 @@ class TestimonialController extends Controller
             'avatar' => 'nullable|string',
             'project_type' => 'nullable|string|max:255',
             'is_featured' => 'boolean',
-            'order' => 'integer',
+            'order' => 'nullable|integer',
             'is_active' => 'boolean',
         ]);
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['is_active'] = $request->boolean('is_active');
 
         // 表單送出 1-based，轉為 0-based 儲存
         $validated['order'] = isset($validated['order']) ? max(0, $validated['order'] - 1) : (Testimonial::max('order') ?? -1) + 1;
@@ -73,13 +75,17 @@ class TestimonialController extends Controller
             'avatar' => 'nullable|string',
             'project_type' => 'nullable|string|max:255',
             'is_featured' => 'boolean',
-            'order' => 'integer',
+            'order' => 'nullable|integer',
             'is_active' => 'boolean',
         ]);
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['is_active'] = $request->boolean('is_active');
 
         // 表單送出 1-based，轉為 0-based 儲存
         if (isset($validated['order'])) {
             $validated['order'] = max(0, $validated['order'] - 1);
+        } else {
+            unset($validated['order']);
         }
 
         $testimonial->update($validated);
